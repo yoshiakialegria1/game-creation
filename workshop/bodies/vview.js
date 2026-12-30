@@ -1,0 +1,9 @@
+// quick look at Vane.json: node vview.js file out
+const fs=require('fs');const [,,f,out]=process.argv;(async()=>{const {chromium}=require('playwright');const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1500,height:520}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.setContent('<body style="margin:0"><canvas id=c></canvas>');await p.addScriptTag({path:__dirname+'/../../the-last-examination/js/three.min.js'});const D=JSON.parse(fs.readFileSync(f));
+await p.evaluate(async D=>{const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),preserveDrawingBuffer:true,antialias:true});r.setSize(1500,520,false);r.outputEncoding=THREE.sRGBEncoding;const s=new THREE.Scene();s.background=new THREE.Color(.03,.05,.045);
+for(const m of D.parts){if(m.nm==='cornea')continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(m.uv,2));g.setIndex(m.ix);g.computeVertexNormals();let t=null;if(m.src){const i=new Image();i.src=m.src;await i.decode();t=new THREE.Texture(i);t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;t.anisotropy=8}
+s.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,color:new THREE.Color(...m.c),roughness:.75,side:2,alphaTest:['hair','brow','lash'].includes(m.nm)?.4:0,transparent:m.nm==='brow'})))}
+s.add(new THREE.AmbientLight(0xffffff,.45));const l=new THREE.DirectionalLight(0xfff0dc,.9);l.position.set(1.2,2.2,2);s.add(l);r.setScissorTest(true);
+[[0,1.40,.75,0,1.36,.1,30],[.55,1.42,.55,.0,1.36,.1,30],[-.6,1.5,.42,.0,1.36,.1,30]].forEach((v,i)=>{const c=new THREE.PerspectiveCamera(v[6],500/520,.01,50);c.position.set(v[0],v[1],v[2]+.1);c.lookAt(v[3],v[4],v[5]);r.setViewport(i*500,0,500,520);r.setScissor(i*500,0,500,520);r.render(s,c)})},D);
+await p.screenshot({path:out});await b.close()})()

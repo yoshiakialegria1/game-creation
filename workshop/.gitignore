@@ -1,0 +1,25 @@
+# fetched by setup.sh and bodies/fetch.sh
+/tools/
+/bodies/downloads/
+
+# made by the scripts in this folder
+/out/
+/mesh/
+/glb/
+/grimedata/
+/dump*/
+/*.json
+/*.png
+/bodies/*.json
+/bodies/*.png
+/bodies/js/
+/bodies/ph/
+/browser/*.png
+__pycache__/
+
+# these cannot be made again: the fixed copy of the rooms, the simple figures, the list of sounds
+!/world.json
+!/low_*.json
+!/sounds.json
+/low_Body.json
+/low_Flat.json

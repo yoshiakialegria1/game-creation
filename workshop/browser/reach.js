@@ -1,0 +1,5 @@
+(async()=>{const{b,p}=await require('./lib.js')();console.log(await p.evaluate(()=>{draw=()=>{};S=fresh();for(const k in doors)doors[k].open=1;
+ const g=.2,seen=new Set(),q=[[11,-3]],pts=[];const key=(x,z)=>Math.round(x/g)+','+Math.round(z/g);seen.add(key(11,-3));for(const w of [W3.gurBox])w.off=true;while(q.length){const[x,z]=q.shift();pts.push([x,z]);for(const[a,c]of[[g,0],[-g,0],[0,g],[0,-g]]){const X=x+a,Z=z+c,k=key(X,Z);if(!seen.has(k)&&!hitSolid(X,Z,.24)){seen.add(k);q.push([X,Z])}}}
+ const bad=[],rooms={};pts.forEach(([x,z])=>rooms[roomAt(x,z)]=(rooms[roomAt(x,z)]||0)+1);
+ for(const h of hots){if(h.any)continue;const save=hots.map(o=>o.label);hots.forEach(o=>o.label=o===h?'x':null);const c=[(h.min.x+h.max.x)/2,(h.min.y+h.max.y)/2,(h.min.z+h.max.z)/2];let ok=0;for(const[x,z]of pts){if(roomAt(x,z)!==h.room||Math.hypot(x-c[0],z-c[2])>2.6)continue;P.x=x;P.z=z;P.room=h.room;P.eye=1.62;cam.position.set(x,1.62,z);cam.lookAt(c[0],c[1],c[2]);if(pickHot()===h){ok++}}hots.forEach((o,i)=>o.label=save[i]);if(ok<4)bad.push(h.id+':'+ok)}
+ return JSON.stringify({rooms,bad,hots:hots.length})}));await b.close()})()
