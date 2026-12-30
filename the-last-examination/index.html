@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Last Examination</title>
+<meta name="claude:search" content="A first-person 3D psychological horror game set over one night shift in a county morgue. The player examines an unidentified body, photographs and records findings, tests specimens, searches archived cases, survives a blackout and signs a final report that decides one of three endings. Dark, cold clinical look with red emergency lighting. Investigation and survival horror, no combat.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=Courier+Prime:wght@400;700&family=PT+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+<div id="hurt"></div><div id="flash"></div>
+<div id="hud" hidden>
+  <div id="obj"><b id="objRoom"></b><span id="objText"></span><small id="objSub"></small></div>
+  <div id="clock"></div>
+  <div id="dot"></div>
+  <div id="prompt"></div>
+  <div id="toast" role="status"></div>
+  <div id="batt"><span>Torch</span><i><u id="battFill"></u></i></div>
+  <div id="touch">
+    <div id="stick"><i></i></div>
+    <button id="tUse">Use</button><button id="tLight">Torch</button><button id="tQuiet">Crouch</button><button id="tBook">Casebook</button><button id="tMenu">Menu</button>
+  </div>
+</div>
+<div id="cam" hidden><div id="camTop"><span id="camName"></span><span id="camTime"></span></div><p id="camNote"></p><div id="camBtns"></div></div>
+<div id="talk" hidden><b id="who"></b><p id="line"></p><div id="opts"></div><small id="more">Click or press E</small></div>
+<div id="panel" hidden role="dialog" aria-modal="true"><section id="sheet"></section></div>
+<div id="card" hidden><small id="cardA"></small><h2 id="cardB"></h2><p id="cardC"></p></div>
+<main id="title">
+  <div>
+    <h1>The Last<br>Examination</h1>
+    <p>A county morgue. One night shift. A woman nobody can name.</p>
+    <nav><button id="bCont" hidden>Continue</button><button id="bNew">Begin the shift</button><button id="bSet">Settings and controls</button></nav>
+    <small>Contains death, medical examination and sudden sounds. No gore. Headphones recommended. Progress is saved in this browser.</small>
+  </div>
+</main>
+<script src="js/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/people/photos.js"></script>
+<script src="js/art.js"></script>
+<script src="js/people/ward.js"></script>
+<script src="js/people/daniel.js"></script>
+<script src="js/people/bennett.js"></script>
+<script src="js/people/ruth.js"></script>
+<script src="js/people/sheet.js"></script>
+<script src="js/people.js"></script>
+<script src="js/world.js"></script>
+<script src="js/text.js"></script>
+<script src="js/story.js"></script>
+</body>
+</html>
