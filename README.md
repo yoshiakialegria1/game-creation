@@ -13,7 +13,7 @@ This horror game comes in two versions:
 | **Players** | 1 to 3, as one family | 1 |
 | **Story** | 6 chapters and an epilogue | 5 chapters |
 | **Endings** | 7 | 3 |
-| **You need** | Roblox Studio on a computer | Chrome, Edge, Firefox or Safari |
+| **You need** | A computer with Roblox Studio | A computer with Chrome, Edge, Firefox or Safari |
 
 ## Play the Roblox version
 
