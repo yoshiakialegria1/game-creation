@@ -1,8 +1,9 @@
 -- pretend Roblox client around the built place: real Instances from the place file, fake services
 local fs, roblox, task, serde, process, luau = require("@lune/fs"), require("@lune/roblox"), require("@lune/task"), require("@lune/serde"), require("@lune/process"), require("@lune/luau")
-local function make(net)
+local strict = require("./strict")
+local function make(net, file)
 local M = { errors = {}, warns = {}, time = 0 }
-local place = roblox.deserializePlace(fs.readFile("out/TheLastExamination.rbxl"))
+local place = roblox.deserializePlace(fs.readFile(file or "out/TheLastExamination.rbxl"))
 local wrap, unwrap
 local cache = setmetatable({}, { __mode = "k" })
 local real = setmetatable({}, { __mode = "k" })
@@ -20,7 +21,7 @@ local function signal()
 	end
 	function s:Fire(...)
 		for _, f in table.clone(s.list) do
-			task.spawn(f, ...)
+			(if process.env.DEFER then task.defer else task.spawn)(f, ...) -- DEFER=1: events arrive a little later, as Roblox plans it
 		end
 	end
 	function s:Wait() end
@@ -40,9 +41,12 @@ local function all(list)
 	end
 	return o
 end
-function methods:WaitForChild(n)
+function methods:WaitForChild(n, seconds)
 	local c = unwrap(self):FindFirstChild(n)
 	if not c then
+		if seconds then
+			return nil
+		end
 		error("WaitForChild would hang: " .. unwrap(self):GetFullName() .. "." .. n, 2)
 	end
 	return wrap(c)
@@ -95,7 +99,7 @@ function methods:Destroy()
 	end)
 end
 local signals = { Activated = 1, InputBegan = 1, InputChanged = 1, InputEnded = 1, Destroying = 1 }
-local fake = { AbsolutePosition = roblox.Vector2.new(0, 0), AbsoluteSize = roblox.Vector2.new(100, 20), CanvasPosition = roblox.Vector2.new(0, 0) }
+local fake = { AbsolutePosition = roblox.Vector2.new(0, 0), AbsoluteSize = roblox.Vector2.new(100, 20), CanvasPosition = roblox.Vector2.new(0, 0), AbsoluteCanvasSize = roblox.Vector2.new(100, 9999), TextFits = true, IsLoaded = true, TimeLength = 1 }
 local loose = { ColorMapContent = true,  TextureContent = true, ImageContent = true, CanvasPosition = true, MaxVisibleGraphemes = true }
 function wrap(i)
 	if typeof(i) ~= "Instance" then
@@ -119,7 +123,8 @@ function wrap(i)
 		if extra[p][k] ~= nil then
 			return extra[p][k]
 		elseif fake[k] then
-			return fake[k]
+			local odd = M.odd and M.odd(i, k) -- a test can make one of them come out wrong
+			return if odd ~= nil then odd else fake[k]
 		end
 		local v = i[k]
 		if type(v) == "function" then
@@ -176,8 +181,14 @@ function UIS:GetConnectedGamepads()
 end
 M.UIS = UIS
 local Run = { IsStudio = function() return true end }
+local steps = {}
 function Run:BindToRenderStep(_, _, f)
-	M.step = f
+	table.insert(steps, f)
+	function M.step(dt)
+		for _, g in steps do
+			g(dt)
+		end
+	end
 end
 M.loads = {}
 local remote = { InvokeServer = function(_, what, text)
@@ -198,6 +209,7 @@ local services = {
 		end)
 	end },
 	HttpService = { JSONEncode = function(_, t)
+		local bad = strict(t, "JSONEncode", true) if bad then table.insert(M.errors, bad .. "\n" .. debug.traceback()) end
 		return serde.encode("json", t)
 	end, JSONDecode = function(_, t)
 		return serde.decode("json", t)
@@ -238,11 +250,15 @@ local services = {
 		end
 		function e:RemoveUnused() end
 		return e
-	end, CreateMeshPartAsync = function(_, mesh) local p = wrap(roblox.Instance.new("MeshPart")) extra[p].mesh = mesh table.insert(keep, p) return p end },
+	end, CreateMeshPartAsync = function(_, mesh) local p = wrap(roblox.Instance.new("MeshPart")) extra[p].mesh = mesh table.insert(keep, p)
+		local lo, hi = nil, nil
+		for i, v in mesh.v do if mesh.kinds[i] == "Vertex" then lo, hi = if lo then lo:Min(v) else v, if hi then hi:Max(v) else v end end
+		p.Size = hi - lo return p end },
 }
 M.services = services
 local G = {}
 M.env = setmetatable({}, { __index = G })
+M.G = G
 local rob = {}
 for k, v in roblox do
 	rob[k] = v
@@ -262,7 +278,7 @@ G.Content = { fromObject = function(o)
 end }
 G.Enum = setmetatable({ MeshAttribute = { Vertex = "Vertex", Normal = "Normal", UV = "UV", Color = "Color", Face = "Face" }, CompressionAlgorithm = { Zstd = "Zstd" } }, { __index = function(_, k) return roblox.Enum[k] end })
 G.workspace = wsw
-G.game = { IsLoaded = function()
+G.game = { GameId = 0, IsLoaded = function()
 	return true
 end, GetService = function(_, n)
 	return services[n] or wrap(place:GetService(n))
@@ -328,6 +344,9 @@ function M.boot() -- the modules without starting the game
 	end
 end
 M.place = place
+function M.run(n) -- one more script from the same folder
+	return run(sps.LastExamination[n])
+end
 if net then net(M, wrap, extra, RS) end
 return M
 end

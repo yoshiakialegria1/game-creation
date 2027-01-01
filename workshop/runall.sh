@@ -21,8 +21,10 @@ one() {
 export -f one
 
 log=$(mktemp)
+tools/bin/lune run studio/build.luau >/dev/null # the copy with the robot in it
 one "play.luau walk" | tee "$log" # first: it leaves the save that the tests with "from" start with
 printf '%s\n' \
+	"studio/try.luau alone" "studio/try.luau three" \
 	"play.luau full" "play.luau false" "play.luau hand" "play.luau official" "play.luau open" "play.luau unproven" \
 	"play.luau walk touch" "play.luau full noimg" "play.luau false nomesh" \
 	"play.luau walk from=c2" "play.luau full from=c3" "play.luau false from=c4" "play.luau hand from=c4b" \

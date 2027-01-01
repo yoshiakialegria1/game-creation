@@ -1,6 +1,7 @@
 -- several pretend players and the real server script. lune run coop.luau <scenario>
 local process, task, serde, fs, luau, roblox = require("@lune/process"), require("@lune/task"), require("@lune/serde"), require("@lune/fs"), require("@lune/luau"), require("@lune/roblox")
 local make = require("./mockmake")
+local strict = require("./strict")
 local C = { bots = {}, errors = {}, sent = {}, bytes = 0, players = {} }
 local lag = 2
 C.now = 0 C.drops = 0
@@ -10,7 +11,7 @@ local function clone(v) if type(v) == "table" then local o = {} for k, x in v do
 local function later(f) task.spawn(function() for _ = 1, lag do task.wait() end local ok, e = xpcall(f, function(m) return tostring(m) .. debug.traceback() end) if not ok then table.insert(C.errors, e) end end) end
 -- ---------- the server ----------
 local function signal() local s = { list = {} } function s:Connect(f) table.insert(s.list, f) end function s:Fire(...) for _, f in s.list do f(...) end end return s end
-local function remote(name) local r = { OnServerEvent = signal(), name = name } function r:FireClient(player, ...) local a = table.pack(...) for i = 1, a.n do a[i] = clone(a[i]) end if player.bot then later(function() player.bot.remotes[name].OnClientEvent:Fire(table.unpack(a, 1, a.n)) end) end end return r end
+local function remote(name) local r = { OnServerEvent = signal(), name = name } function r:FireClient(player, ...) local a = table.pack(...) for i = 1, a.n do table.insert(C.errors, strict(a[i], "FireClient " .. i)) a[i] = clone(a[i]) end if player.bot then later(function() player.bot.remotes[name].OnClientEvent:Fire(table.unpack(a, 1, a.n)) end) end end return r end
 local server = { Coop = remote("Coop"), CoopFast = remote("CoopFast") }
 local removing = signal()
 do
@@ -31,7 +32,7 @@ function C.join(id, name)
 			local ev = M.signal() bot.remotes[n] = { OnClientEvent = ev }
 			local x = extra[wrap(RS.LastExamination[n])]
 			x.OnClientEvent = ev
-			x.FireServer = function(_, ...) local a = table.pack(...) for i = 1, a.n do a[i] = clone(a[i]) end
+			x.FireServer = function(_, ...) local a = table.pack(...) for i = 1, a.n do table.insert(C.errors, strict(a[i], "FireServer " .. i)) a[i] = clone(a[i]) end
 				if n == "CoopFast" then local t = math.floor(if process.env.REAL then os.clock() else C.now) bot.rate = bot.rate or {} bot.total = (bot.total or 0) + 1 bot.rate[t] = (bot.rate[t] or 0) + 1 C.peak = math.max(C.peak or 0, bot.rate[t]) end
 	if n == "Coop" then C.sent[tostring(a[1]) .. ":" .. tostring(a[3] or "")] = (C.sent[tostring(a[1]) .. ":" .. tostring(a[3] or "")] or 0) + 1 C.bytes += #(if type(a[4]) == "string" then a[4] else "") end
 				later(function() if not bot.gone then server[n].OnServerEvent:Fire(player, table.unpack(a, 1, a.n)) end end) end

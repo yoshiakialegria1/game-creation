@@ -20,15 +20,24 @@ Put it where the player opens it:
 cp out/TheLastExamination.rbxl ../the-last-examination-roblox/
 ```
 
+### Test it inside the real Roblox Studio
+The stand-in cannot know everything. So there is a robot in `studio` that plays the whole game by itself inside Roblox Studio, writes down every mistake, and shows a report at the end. Only the test copy has it, never the game itself, and outside Studio it does nothing. Make the test copy, and try the robot here first:
+```bash
+tools/bin/lune run studio/build.luau
+tools/bin/lune run studio/try.luau alone
+```
+Then open `out/TheLastExamination-test.rbxl` in Studio, press **Play**, and leave its window in front for three to ten minutes, depending on how fast the computer is. With **Server & Clients** instead of **Test**, two or three robots play the night together. At the end, the page can be copied, and the same words are in the Output window.
+
 ### What is where
 `source` means `../the-last-examination-roblox/source`.
 
 | To change | Edit |
 |---|---|
-| Walking, doors, light, menus, playing together, saving | the scripts in `source` |
-| What happens in the story | `part_*.luau`, `patch_story.py`, `patch_story2.py`, `patch_story3.py` |
+| Walking, doors, light, menus, playing together, saving, and the part in 1958 | the scripts in `source` |
+| What happens in the rest of the story | `part_*.luau`, `patch_story.py`, `patch_story2.py`, `patch_story3.py` |
 | Papers, evidence, objectives, questions | `data.py`, and `more_data.py` for the cellar and 1958 |
 | What Daniel, Nell and Theo say and can do | `family_text.py` |
+| The robot that tests it in Studio | `studio` |
 | The things in the rooms | `details.luau` |
 | The car park, the cellar, 1958 | `outside.luau`, `below.luau` |
 | Sounds | `sounds.json` |
