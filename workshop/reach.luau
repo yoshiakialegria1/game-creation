@@ -1,5 +1,27 @@
--- can every thing be reached and pointed at from somewhere you can walk to? Also every other place a small thing may lie
+-- can every thing be reached and pointed at from somewhere you can walk to? Also every other place a small thing may lie,
+-- on its own and with everything else there, which could be in the way
 local M = require("./mock") M.start() local E, L, P = M.E, M.L, M.E.P
+local hidden, least, where = {}, 1, ""
+for _, step in { "c2_exam", "c4_cam" } do
+	M.Story.begin({ step = step, p = { 11, -3, 0 }, seed = 5, f = { met = 2, tip = 2 } }) require("@lune/task").wait()
+	for kind, name in { tags = "tag", batt = "batt", throw = "throw" } do for i, alts in L.MOVES[kind] do for k, s in alts do
+		local id, h = name .. i, nil
+		E.moveHot(id, s[1], { s[2] - 0.17, s[3] - 0.03, s[4] - 0.17 }, { s[2] + 0.17, s[3] + 0.24, s[4] + 0.17 })
+		for _, q in E.hots do if q.id == id then h = q end end
+		local x, y, z, free, good, other = s[2], s[3] + 0.105, s[4], 0, 0, "nothing"
+		for a = -12, 12 do for b = -12, 12 do local px, pz = x + a * 0.2, z + b * 0.2
+			if h.label() and a * a + b * b < 140 and E.roomAt(px, pz) == s[1] and not E.hitSolid(px, pz, 0.24) then
+				P.x, P.z, P.room, P.eye, P.floor = px, pz, s[1], 1.62, E.floorAt(px, pz)
+				local dx, dy, dz = x - px, y - 1.62 - P.floor, z - pz P.yaw = math.atan2(-dx, -dz) P.pitch = math.clamp(math.atan2(dy, math.sqrt(dx * dx + dz * dz)), -1.35, 1.35)
+				free += 1 local got = E.pick() if got == h then good += 1 elseif got then other = got.id end
+			end
+		end end
+		local part = if free > 0 then good / free else 1
+		if part < least then least, where = part, id .. "/" .. k end
+		if part < 0.3 then table.insert(hidden, id .. "/" .. k .. " behind " .. other .. " in " .. step) end
+	end end end
+end
+print("small things behind something else: wrong", #hidden, table.concat(hidden, "; "), string.format("hardest to point at: %s, from %d of 100 places", where, least * 100))
 M.Story.begin({ step = "c2_exam", p = { 11, -3, 0 } })
 for _, d in E.doors do d.open, d.want = 1, 1 end
 E.solidOff[L.GURNEY] = true

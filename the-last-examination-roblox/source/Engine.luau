@@ -530,12 +530,12 @@ function E.hot(id, label, act)
 	table.insert(hots, { id = id, room = h.room, min = h.min, max = h.max, label = label, act = act })
 end
 -- some things lie somewhere else every shift
-function E.moveHot(id, room, min, max)
+function E.moveHot(id, room, min, max) -- for the small things that lie about
 	local h = Layout.HOTS[id]
 	h.room, h.min, h.max = room, min, max
 	for _, o in hots do
 		if o.id == id then
-			o.room, o.min, o.max = room, min, max
+			o.room, o.min, o.max, o.small = room, min, max, true
 		end
 	end
 end
@@ -603,7 +603,7 @@ function E.pick()
 	local cp = math.cos(P.pitch)
 	local d = { -math.sin(P.yaw) * cp, math.sin(P.pitch), -math.cos(P.yaw) * cp }
 	local o = { P.x, P.eye + P.floor, P.z }
-	local best, bd, text = nil, 2.5, nil
+	local best, bd, text, rank = nil, 2.5, nil, 2.5
 	for _, h in hots do
 		if E.only and not E.only[h.id] then -- beside the car, and in 1958, most things cannot be touched
 			continue
@@ -611,8 +611,9 @@ function E.pick()
 			local l = h.label()
 			if l then
 				local t = rayBox(o, d, h.min, h.max)
-				if t >= 0 and t < bd then
-					best, bd, text = h, t, l
+				local r = if h.small then t - 0.45 else t -- it counts before the big thing it lies on or under
+				if t >= 0 and t < 2.5 and r < rank then
+					best, bd, text, rank = h, t, l, r
 				end
 			end
 		end

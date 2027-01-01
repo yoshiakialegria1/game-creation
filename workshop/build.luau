@@ -343,7 +343,7 @@ end
 local sps = sp:FindFirstChildOfClass("StarterPlayerScripts") or new("StarterPlayerScripts", { Name = "StarterPlayerScripts" }, sp)
 local gameFolder = new("Folder", { Name = "LastExamination" }, sps)
 script("LocalScript", "Main", "../the-last-examination-roblox/source/Main.client.luau", gameFolder)
-for _, n in { "Body", "Dressing", "Engine", "Family", "Interface", "Net", "People", "Pictures", "Story" } do
+for _, n in { "Body", "Dressing", "Engine", "Family", "Interface", "Net", "Past", "People", "Pictures", "Story" } do
 	script("ModuleScript", n, "../the-last-examination-roblox/source/" .. n .. ".luau", gameFolder)
 end
 local images = new("Folder", { Name = "Images" }, gameFolder)
