@@ -11,7 +11,7 @@ Build the game into `out/`:
 ```bash
 bash mk.sh
 ```
-Test it. This plays the whole game many times in a stand-in for Roblox, alone and together, and takes about three minutes:
+Test it. This plays the whole game many times in a stand-in for Roblox, alone and together, and takes about four minutes:
 ```bash
 bash runall.sh
 ```

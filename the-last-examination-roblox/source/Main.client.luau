@@ -29,11 +29,13 @@ local Story = require(script.Parent:WaitForChild("Story"))
 -- ---------- saving ----------
 local remote = root:WaitForChild("SaveGame")
 local saved
+local late = false -- Roblox could not look for the old save
 local slots = {} -- the shift you play alone, and the one you play together
 do
 	local ok, text = pcall(function()
 		return remote:InvokeServer("load")
 	end)
+	late = ok and text == false
 	if ok and type(text) == "string" and text ~= "" then
 		local good, t = pcall(HttpService.JSONDecode, HttpService, text)
 		if good and type(t) == "table" then
@@ -206,4 +208,10 @@ RunService:BindToRenderStep("LastExamination", Enum.RenderPriority.Last.Value, f
 end)
 E.quality()
 Story.toTitle()
+if late then
+	UI.panel({ title = "No answer from Roblox", small = true, x = "Close", close = Story.toTitle, items = {
+		{ "p", "Roblox could not look for your saved shift just now. If you have one, it is still there." },
+		{ "p", "Leave the game and join again in a few minutes. If you play now, this shift will not be saved." },
+	} })
+end
 E.ready = true

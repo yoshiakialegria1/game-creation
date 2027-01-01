@@ -180,7 +180,7 @@ function UIS:GetConnectedGamepads()
 	return {}
 end
 M.UIS = UIS
-local Run = { IsStudio = function() return true end }
+local Run = { IsStudio = function() return not M.published end }
 local steps = {}
 function Run:BindToRenderStep(_, _, f)
 	table.insert(steps, f)
@@ -195,9 +195,21 @@ local remote = { InvokeServer = function(_, what, text)
 	if what == "save" then
 		M.saved = text
 	end
-	return if what == "load" then M.saved or "" else true
+	return if what == "load" then (if M.late then false else M.saved or "") else true
 end }
 local RS = place:GetService("ReplicatedStorage")
+-- What can still be edited takes up room until it is destroyed. A published game has little of it: 8 shapes, or 16 MB of
+-- pictures, which is careful, because Roblox does not say how much a weak phone gets. Studio has no limit
+M.room = { mesh = 0, image = 0, mostMesh = 0, mostImage = 0, refused = 0, locked = 0 }
+local function open(kind, size)
+	local r, most = M.room, if kind == "mesh" then "mostMesh" else "mostImage"
+	if M.published and r[kind] + size > (if kind == "mesh" then 8 else 16e6) then r.refused += 1 return nil end
+	r[kind] += size
+	r[most] = math.max(r[most], r[kind])
+	local o = {}
+	function o.Destroy() assert(not o.gone, "destroyed twice") o.gone = true r[kind] -= size end
+	return o
+end
 local wsw = wrap(ws)
 extra[wsw].CurrentCamera = wrap(cam)
 extra[wrap(cam)].ViewportSize = roblox.Vector2.new(1280, 720)
@@ -226,16 +238,26 @@ local services = {
 		end
 		return o
 	end, DecompressBuffer = function(_, b) local r = serde.decompress("zstd", b) return if type(r) == "string" then buffer.fromstring(r) else r end },
-	StarterGui = { SetCoreGuiEnabled = function() end }, AssetService = { CreateEditableImage = function()
+	StarterGui = { SetCoreGuiEnabled = function() end }, AssetService = { CreateEditableImage = function(_, o)
 		if M.noImages then
 			error("not allowed")
 		end
-		local img = {} img.WritePixelsBuffer = function(_, _, s, b)
+		local img = open("image", o.Size.X * o.Size.Y * 4) if not img then return nil end
+		img.WritePixelsBuffer = function(_, _, s, b)
+			assert(not img.gone, "this picture was destroyed")
 			assert(buffer.len(b) == s.X * s.Y * 4) img.size, img.data = s, b
 		end return img
+	end, CreateDataModelContentAsync = function(_, c)
+		task.wait()
+		if M.published == "full" then return "StorageLimitExceeded", {} end
+		assert(M.published and not c.gone)
+		local o = table.clone(c) o.Destroy, o.WritePixelsBuffer, o.BatchAdd, o.size, o.data, o.locked = nil, nil, nil, c.size, c.data, true
+		M.room.locked += 1
+		return "Success", o
 	end, CreateEditableMesh = function()
 		if M.noImages or M.noMesh then error("not allowed") end
-		local e = { v = {}, kinds = {}, attr = {} }
+		local e = open("mesh", 1) if not e then return nil end
+		e.v, e.kinds, e.attr = {}, {}, {}
 		function e:BatchAdd(kind, list, alphas)
 			assert(#list > 0 and (kind ~= "Color" or #alphas == #list))
 			local base = #e.kinds local ids = {}
@@ -250,7 +272,7 @@ local services = {
 		end
 		function e:RemoveUnused() end
 		return e
-	end, CreateMeshPartAsync = function(_, mesh) local p = wrap(roblox.Instance.new("MeshPart")) extra[p].mesh = mesh table.insert(keep, p)
+	end, CreateMeshPartAsync = function(_, mesh) assert(not mesh.gone, "this shape was destroyed") local p = wrap(roblox.Instance.new("MeshPart")) extra[p].mesh = mesh table.insert(keep, p)
 		local lo, hi = nil, nil
 		for i, v in mesh.v do if mesh.kinds[i] == "Vertex" then lo, hi = if lo then lo:Min(v) else v, if hi then hi:Max(v) else v end end
 		p.Size = hi - lo return p end },
@@ -274,9 +296,10 @@ G.Instance = { new = function(c, parent)
 	return o
 end }
 G.Content = { fromObject = function(o)
+	assert(not o.gone, "content of something that was destroyed")
 	return o
 end }
-G.Enum = setmetatable({ MeshAttribute = { Vertex = "Vertex", Normal = "Normal", UV = "UV", Color = "Color", Face = "Face" }, CompressionAlgorithm = { Zstd = "Zstd" } }, { __index = function(_, k) return roblox.Enum[k] end })
+G.Enum = setmetatable({ MeshAttribute = { Vertex = "Vertex", Normal = "Normal", UV = "UV", Color = "Color", Face = "Face" }, CompressionAlgorithm = { Zstd = "Zstd" }, CreateContentResult = { Success = "Success" } }, { __index = function(_, k) return roblox.Enum[k] end })
 G.workspace = wsw
 G.game = { GameId = 0, IsLoaded = function()
 	return true

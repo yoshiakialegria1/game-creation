@@ -1563,7 +1563,7 @@ end, function()
 		Snd.play("Door", { x = 13.9, z = 0 })
 		doors.X.locked = nil
 		doors.X.want = 1
-		say({ { D, "The bar gives at a touch." }, { D, "Cold air. Wet grass, and somebody’s cigarette." } })
+		say({ { D, "The bar gives at a touch." }, { D, "Cold air. Wet grass, and coffee from somebody’s flask." } })
 		return go("c6_yard")
 	end
 	if not at("c4_exit") then

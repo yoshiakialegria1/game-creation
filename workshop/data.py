@@ -119,6 +119,11 @@ MORE3+=[('icase','A',[CASE[0]-.26,CASE[1]-.05,CASE[2]-.2],[CASE[0]+.26,CASE[1]+.
 FAMILY=dict(photo=[12.2,.475,-4.14],book=[12.2,.475,-5.02],bag=[12.2,0,-3.08])
 MORE3+=[('fphoto','H',[12.06,.46,-4.26],[12.34,.56,-4.02]),('fbook','H',[12.0,.46,-5.24],[12.4,.72,-4.8]),('fbag','H',[11.98,0,-3.3],[12.42,.5,-2.86])]
 W['hots']+=[dict(id=a,room=b,min=c,max=e) for a,b,c,e in MORE3]
+# ---------- words that Roblox does not allow, not even in passing: self-harm, alcohol, tobacco, drugs ----------
+def swap(old,new):
+    hits=[d for d in W['DOC'].values() if old in d[1]];assert len(hits)==1 and hits[0][1].count(old)==1,old;hits[0][1]=hits[0][1].replace(old,new)
+swap('natural, accident, suicide, homicide, undetermined','natural, accident, homicide, undetermined')
+assert W['LABS'][0][0]=='Alcohol and common drugs';W['LABS'][0][0]='Medicines, femoral blood'
 # ---------- the cellar, 1958, and what moves from one shift to the next ----------
 import more_data as MD
 W['rooms'].update(MD.ROOMS);W['doors']+=MD.DOORS

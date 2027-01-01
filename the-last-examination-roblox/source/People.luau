@@ -24,6 +24,35 @@ function People.unpack(folder, info)
 	return EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
 end
 
+-- A published game has little room for things that can still be edited, and Studio has no limit. So in a published
+-- game only one is open at a time, and it is locked as soon as it is finished. make(...) returns an editable thing
+local open = false
+local function finished(make, ...)
+	if RunService:IsStudio() then
+		return Content.fromObject(make(...))
+	end
+	while open do
+		task.wait()
+	end
+	open = true
+	local ok, content = pcall(function(...)
+		local object = make(...)
+		local good, result, locked = pcall(function()
+			return AssetService:CreateDataModelContentAsync(Content.fromObject(object))
+		end)
+		if good and result == Enum.CreateContentResult.Success then
+			object:Destroy()
+			return locked
+		end
+		return Content.fromObject(object)
+	end, ...)
+	open = false
+	if not ok then
+		error(content, 0)
+	end
+	return content
+end
+
 -- ---------- pictures ----------
 -- Stored in 8 x 8 blocks of waves, the same idea as a jpeg
 local places -- where each stored number belongs in its block
@@ -142,24 +171,12 @@ local function picture(data, t, tint)
 		rest()
 	end
 	local size = Vector2.new(w, h)
-	local img = AssetService:CreateEditableImage({ Size = size })
-	assert(img, "no image memory left")
-	img:WritePixelsBuffer(Vector2.zero, size, out)
-	return img
-end
-
--- Published games have a small budget for things that can still be edited, so finished ones are locked
-local function finished(object)
-	if not RunService:IsStudio() then
-		local ok, result, content = pcall(function()
-			return AssetService:CreateDataModelContentAsync(Content.fromObject(object))
-		end)
-		if ok and result == Enum.CreateContentResult.Success then
-			object:Destroy()
-			return content
-		end
-	end
-	return Content.fromObject(object)
+	return finished(function()
+		local img = AssetService:CreateEditableImage({ Size = size })
+		assert(img, "no image memory left")
+		img:WritePixelsBuffer(Vector2.zero, size, out)
+		return img
+	end)
 end
 
 -- ---------- shapes ----------
@@ -278,7 +295,7 @@ function People.outfit(name, k)
 		if not places then
 			order()
 		end
-		return finished(picture(People.unpack(folder, info), info.tex[1], list[k]))
+		return picture(People.unpack(folder, info), info.tex[1], list[k])
 	end)
 	dyed[key] = if ok then content else nil
 	if not ok then
@@ -305,7 +322,7 @@ function People.build(name)
 	local textures = made[info.share or name] or {} -- some people exist twice, and so do the sheets
 	if not made[info.share or name] then
 		for i, t in info.tex do
-			textures[i] = finished(picture(data, t))
+			textures[i] = picture(data, t)
 		end
 	end
 	made[name] = textures
@@ -318,7 +335,7 @@ function People.build(name)
 		rig.joints[k] = Vector3.new(v[1], v[2], v[3])
 	end
 	for _, p in info.parts do
-		local part = AssetService:CreateMeshPartAsync(finished(shape(data, p)), { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise })
+		local part = AssetService:CreateMeshPartAsync(finished(shape, data, p), { CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Precise })
 		part.Name = p.name
 		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
 		part.DoubleSided = true
