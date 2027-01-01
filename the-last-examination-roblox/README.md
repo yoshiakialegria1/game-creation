@@ -60,9 +60,10 @@ One of you chooses **Play together**, then **Open a shift for my family**. The o
 In Studio, use the **Test** tools: choose a local server with **3 players** and press Start. Studio opens three game windows and one server window.
 
 ### Play with friends
-1. **File > Publish to Roblox**.
-2. In **Game Settings > Places**, set the maximum players of the place to **3**. In a bigger server it still works: every family has at most three players.
-3. Invite your friends into the same server.
+Publish the game first, see **Put it on Roblox** below. Then join the same server. It does not matter how many people fit into a server: every family has at most three players.
+
+## Put it on Roblox
+Everything that Roblox asks for is in the folder `publish`: the words, the icon and three pictures. Follow `publish/README.md`, it has every step.
 
 ## What else is in it
 - **What they wear:** Daniel has his staff badge and a watch, Nell carries a satchel, Theo has headphones round his neck and a wristband. See `details-preview.png`.
@@ -96,7 +97,7 @@ There are also things to look at that are not part of any objective: the clocks,
 ## The people
 The realistic people are built by the game itself while it starts, with nothing to upload. For the first few seconds you may see simpler figures in their place.
 
-In a published game this needs one setting: **Game Settings > Security > Allow Mesh / Image APIs**. If it is off, the simpler figures stay.
+In a published game this needs one setting: **File > Experience Settings > Security > Allow Mesh / Image APIs**. If it is off, the simpler figures stay.
 
 If you would rather use uploaded models, import the `.glb` files in `extras/detailed-people` with **Import 3D**, without merging meshes, and drag them into **ReplicatedStorage > DetailedPeople**.
 
@@ -117,7 +118,7 @@ The room hum, generator and dread loops are silent until you add them, because R
 You can replace any other sound there the same way.
 
 ## Saving
-Without setup, a save lasts until you stop the test. To keep it: **File > Publish to Roblox**, then in Game Settings > Security turn on **Enable Studio Access to API Services**.
+Without setup, a save lasts until you stop the test. To keep it: **File > Publish**, then in **File > Experience Settings > Security** turn on **Enable Studio Access to API Services**. Only tests in Studio need this. In the published game saving works by itself.
 
 If the case photographs look blocky in a published game, turn on **Allow Mesh / Image APIs** in the same place.
 

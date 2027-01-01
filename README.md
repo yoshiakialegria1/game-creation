@@ -45,7 +45,7 @@ Walk with **W A S D**, look with the **mouse**, use things with **E**, and press
 
 | Folder | What is in it |
 |---|---|
-| [`the-last-examination-roblox`](the-last-examination-roblox) | The Roblox version, its guide and more pictures |
+| [`the-last-examination-roblox`](the-last-examination-roblox) | The Roblox version, its guide and more pictures. The folder [`publish`](the-last-examination-roblox/publish) has everything for putting it on Roblox |
 | [`the-last-examination`](the-last-examination) | The browser version |
 | [`design`](design) | The design document and the mood board |
 | [`workshop`](workshop) | The scripts that build the Roblox version, and its tests. You only need this to change the game |
